@@ -1,0 +1,30 @@
+## Scenario 4: [markdown] archive set in .tasks.toml; real tasks-axi prunes there; snapshot reads the same file
+$ cat .tasks.toml
+backend = "markdown"
+[markdown]
+done_keep = 0
+archive = "data/old-done.md"
+$ tasks-axi add blk "Blocker" --kind ship --repo alpha --file data/backlog.md
+ok: added blk (ship, repo alpha) -> Queued
+$ tasks-axi add dependent "Dependent" --kind ship --repo alpha --blocked-by blk --file data/backlog.md
+ok: added dependent (ship, repo alpha) -> Queued
+$ tasks-axi start blk --file data/backlog.md
+ok: start blk -> In flight
+$ tasks-axi done blk --file data/backlog.md
+ok: done blk -> Done; pruned 1
+$ tasks-axi prune --keep 0 --file data/backlog.md
+ok: prune done -> archived 0 (kept 0)
+$ ls data
+backlog.md
+old-done.md
+$ cat data/old-done.md
+
+## Archived 2026-10-12
+- [x] blk - Blocker (repo: alpha) (kind: ship) (done 2026-10-12)
+$ FM_HOME=$LAB2 bin/fm-fleet-snapshot.sh --json | jq '.backlog.records[] | select(.id=="dependent") | {id,blocked_by_ids,unresolved_blocker_ids}'
+{"id":"dependent","blocked_by_ids":["blk"],"unresolved_blocker_ids":[]}
+-- adversarial: a stray default-path data/done-archive.md naming blk is NOT read when the config points elsewhere
+backlog.md
+done-archive.md
+old-done.md.bak
+{"id":"dependent","blocked_by_ids":["blk"],"unresolved_blocker_ids":["blk"]}

@@ -1,0 +1,66 @@
+## Scenario 2: captain hold on dependent; once all blockers are archived Done it becomes actionable
+$ tasks-axi hold dependent --reason "wait for blockers" --kind captain --file data/backlog.md
+ok: hold dependent -> held (captain)
+task:
+$ tasks-axi start open-c --file data/backlog.md
+ok: start open-c -> In flight
+help[1]:
+$ tasks-axi done open-c --file data/backlog.md
+ok: done open-c -> Done; pruned 1
+help[1]:
+$ tasks-axi prune --keep 0 --file data/backlog.md
+ok: prune done -> archived 1 (kept 0)
+help[1]:
+$ cat data/backlog.md
+# Backlog
+
+## In flight
+## Queued
+- [ ] dependent - Dependent blocked-by: blocker-a blocked-by: open-c (repo: alpha) (kind: ship) (since 2026-10-12) (hold: wait for blockers) (hold-kind: captain)
+## Done
+$ cat data/done-archive.md
+
+## Archived 2026-10-12
+- [x] blocker-a - Blocker A (repo: alpha) (kind: ship) (done 2026-10-12)
+
+## Archived 2026-10-12
+- [x] filler-b - Filler B (repo: alpha) (kind: ship) (done 2026-10-12)
+
+## Archived 2026-10-12
+- [x] open-c - Still-open blocker C (repo: alpha) (kind: ship) (done 2026-10-12)
+$ tasks-axi ready --file data/backlog.md
+count: 0
+ready: 0 unblocked queued tasks
+ready_public_followups: 0 delivery-ready obligations
+help[1]:
+  - Run `tasks-axi list --state queued --file=data/backlog.md` to see all queued work (incl. blocked)
+$ FM_HOME=$LAB bin/fm-fleet-snapshot.sh --json | jq '.backlog.records[] | select(.id=="dependent") | {id,state,unresolved_blocker_ids,captain_actionable,hold_bucket}; .decisions_open'
+{
+  "id": "dependent",
+  "state": "queued",
+  "unresolved_blocker_ids": [],
+  "captain_actionable": true,
+  "hold_bucket": "live"
+}
+{
+  "decisions_open_ids": []
+}
+-- base 20dcbf91 for comparison:
+{
+  "id": "dependent",
+  "state": "queued",
+  "unresolved_blocker_ids": [
+    "blocker-a",
+    "open-c"
+  ],
+  "captain_actionable": false,
+  "hold_bucket": "blocked"
+}
+{
+  "decisions_open_ids": []
+}
+
+$ FM_HOME=$LAB bin/fm-fleet-snapshot.sh --secondmate-home-summary | jq '[.decisions_open[].id]'
+["dependent"]
+-- base 20dcbf91:
+[]

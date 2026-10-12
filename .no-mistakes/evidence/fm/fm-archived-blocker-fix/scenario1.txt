@@ -1,0 +1,87 @@
+## Scenario 1: real tasks-axi completes and prunes a blocker; snapshot shows the dependent as unblocked
+$ LAB=/var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.C8QnbY
+$ tasks-axi add blocker-a "Blocker A" --kind ship --repo alpha --file data/backlog.md
+  - Run `tasks-axi start blocker-a --file=data/backlog.md` to move it to in flight
+  - Run `tasks-axi block blocker-a --by <other> --file=data/backlog.md` to record a dependency
+$ tasks-axi add filler-b "Filler B" --kind ship --repo alpha --file data/backlog.md
+  - Run `tasks-axi start filler-b --file=data/backlog.md` to move it to in flight
+  - Run `tasks-axi block filler-b --by <other> --file=data/backlog.md` to record a dependency
+$ tasks-axi add dependent "Dependent" --kind ship --repo alpha --blocked-by blocker-a --blocked-by missing-z --file data/backlog.md
+code: VALIDATION_ERROR
+help[1]: "Create the blocker task first, or choose an existing task id"
+$ tasks-axi add open-c "Still-open blocker C" --kind ship --repo alpha --file data/backlog.md
+ok: added open-c (ship, repo alpha) -> Queued
+task:
+  id: open-c
+  title: Still-open blocker C
+$ tasks-axi add dependent "Dependent" --kind ship --repo alpha --blocked-by blocker-a --blocked-by open-c --file data/backlog.md
+ok: added dependent (ship, repo alpha) -> Queued
+task:
+  id: dependent
+  title: Dependent
+$ tasks-axi start blocker-a --file data/backlog.md
+ok: start blocker-a -> In flight
+help[1]:
+  - Run `tasks-axi done blocker-a --pr <url> --file=data/backlog.md` when it ships
+$ tasks-axi done blocker-a --file data/backlog.md
+ok: done blocker-a -> Done
+help[1]:
+  - Run `tasks-axi ready --file=data/backlog.md` to dispatch work unblocked by this
+$ tasks-axi start filler-b --file data/backlog.md
+ok: start filler-b -> In flight
+help[1]:
+  - Run `tasks-axi done filler-b --pr <url> --file=data/backlog.md` when it ships
+$ tasks-axi done filler-b --file data/backlog.md
+ok: done filler-b -> Done; pruned 1
+help[1]:
+  - Run `tasks-axi ready --file=data/backlog.md` to dispatch work unblocked by this
+$ tasks-axi prune --keep 1 --file data/backlog.md
+ok: prune done -> archived 0 (kept 1)
+help[1]:
+  - Run `tasks-axi list --state done --file=data/backlog.md` to see retained Done items
+$ cat data/backlog.md
+# Backlog
+
+## In flight
+## Queued
+- [ ] open-c - Still-open blocker C (repo: alpha) (kind: ship) (since 2026-10-12)
+- [ ] dependent - Dependent blocked-by: blocker-a blocked-by: open-c (repo: alpha) (kind: ship) (since 2026-10-12)
+## Done
+- [x] filler-b - Filler B (repo: alpha) (kind: ship) (done 2026-10-12)
+$ ls data; cat data/done-archive.md
+backlog.md
+done-archive.md
+
+## Archived 2026-10-12
+- [x] blocker-a - Blocker A (repo: alpha) (kind: ship) (done 2026-10-12)
+
+## BEFORE the fix (base 20dcbf91):
+$ FM_HOME=$LAB bin/fm-fleet-snapshot.sh --json | jq '.backlog.records[] | select(.id=="dependent") | {id,state,blocked_by_ids,unresolved_blocker_ids}'
+{
+  "id": "dependent",
+  "state": "queued",
+  "blocked_by_ids": [
+    "blocker-a",
+    "open-c"
+  ],
+  "unresolved_blocker_ids": [
+    "blocker-a",
+    "open-c"
+  ]
+}
+exit=
+
+## AFTER the fix (fd4c354b):
+$ FM_HOME=$LAB bin/fm-fleet-snapshot.sh --json | jq '.backlog.records[] | select(.id=="dependent") | {id,state,blocked_by_ids,unresolved_blocker_ids}'
+{
+  "id": "dependent",
+  "state": "queued",
+  "blocked_by_ids": [
+    "blocker-a",
+    "open-c"
+  ],
+  "unresolved_blocker_ids": [
+    "open-c"
+  ]
+}
+exit=

@@ -1,0 +1,15 @@
+## Scenario 5 (adversarial): a very large Done archive (20000 extra rows, well over Linux 128 KiB argv limit) does not break the snapshot
+$ wc -lc data/old-done.md
+   20005 2149003 data/old-done.md
+$ time FM_HOME=$LAB2 bin/fm-fleet-snapshot.sh --json | jq '.backlog.records[] | select(.id=="dependent") | {id,unresolved_blocker_ids}'
+exit=0 elapsed=1s
+{"id":"dependent","unresolved_blocker_ids":[]}
+
+## Scenario 6 (adversarial): an unreadable Done archive is treated as empty; the live backlog still loads
+----------  1 solodev  staff  2149003 Oct 12 17:34 /var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.G7uLvV/data/old-done.md
+exit=0
+{"backlog_present":true,"record_ids":["dependent"]}
+{"id":"dependent","unresolved_blocker_ids":["blk"]}
+stderr:
+-- base 20dcbf91 with the same unreadable archive (for comparison):
+{"id":"dependent","unresolved_blocker_ids":["blk"]}
