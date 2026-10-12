@@ -1,0 +1,32 @@
+== .tasks.toml
+backend = "markdown"
+
+[markdown]
+path = "data/backlog.md"
+archive = "data/done-archive.md"
+done_keep = 1
+$ tasks-axi add blocker-a1 Blocker work --kind ship --repo alpha
+$ tasks-axi add dependent-b2 Dependent work --kind ship --repo alpha --blocked-by blocker-a1
+$ tasks-axi add filler-c3 Later work --kind ship --repo alpha
+$ tasks-axi done blocker-a1
+$ tasks-axi done filler-c3
+$ tasks-axi prune --keep 1
+ok: prune done -> archived 0 (kept 1)
+help[1]:
+  - Run `tasks-axi list --state done --file=/var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.1jFEMH/data/backlog.md` to see retained Done items
+== data/backlog.md
+# Backlog
+
+## In flight
+## Queued
+- [ ] dependent-b2 - Dependent work blocked-by: blocker-a1 (repo: alpha) (kind: ship) (since 2026-10-12)
+## Done
+- [x] filler-c3 - Later work (repo: alpha) (kind: ship) (done 2026-10-12)
+== data/done-archive.md
+
+## Archived 2026-10-12
+- [x] blocker-a1 - Blocker work (repo: alpha) (kind: ship) (done 2026-10-12)
+== snapshot, BASE commit 20dcbf91 (before fix)
+{"id":"dependent-b2","state":"queued","blocked_by_ids":["blocker-a1"],"unresolved_blocker_ids":["blocker-a1"]}
+== snapshot, TARGET commit 5e2304c5 (after fix)
+{"id":"dependent-b2","state":"queued","blocked_by_ids":["blocker-a1"],"unresolved_blocker_ids":[]}

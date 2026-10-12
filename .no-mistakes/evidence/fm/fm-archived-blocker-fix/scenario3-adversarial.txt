@@ -1,0 +1,42 @@
+## A) blocker never existed -> must stay open
+- [ ] dependent-b2 - Dependent work blocked-by: blocker-a1 blocked-by: ghost-z9 (repo: alpha) (kind: ship) (since 2026-10-12)
+{"id":"dependent-b2","blocked_by_ids":["blocker-a1","ghost-z9"],"unresolved_blocker_ids":["ghost-z9"]}
+## B) decoy: ghost-z9 Done in the UNCONFIGURED default data/done-archive.md (config says data/old-done.md) -> ghost must stay open
+## Archived 2026-10-01
+- [x] ghost-z9 - Decoy (repo: alpha) (kind: ship) (done 2026-09-30)
+{"id":"dependent-b2","blocked_by_ids":["blocker-a1","ghost-z9"],"unresolved_blocker_ids":["ghost-z9"]}
+## C) archived blocker comes back as an open live row (tasks-axi add) -> must read unresolved again
+$ tasks-axi add blocker-a1 "Blocker work, again"
+ok: added blocker-a1 (ship, repo alpha) -> Queued
+task:
+  id: blocker-a1
+  title: "Blocker work, again"
+  state: queued
+  blocked: no
+  blocked_by: none
+  held: no
+  hold_reason: "-"
+  hold_kind: "-"
+  hold_until: "-"
+  kind: ship
+  repo: alpha
+  priority: "-"
+  created: 2026-10-12
+  closed: "-"
+  deps: none
+  links: none
+  body: ""
+help[2]:
+  - Run `tasks-axi start blocker-a1 --file=/var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.v2VV1u/data/backlog.md` to move it to in flight
+  - Run `tasks-axi block blocker-a1 --by <other> --file=/var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.v2VV1u/data/backlog.md` to record a dependency
+(exit 0)
+== data/backlog.md
+# Backlog
+
+## In flight
+## Queued
+- [ ] dependent-b2 - Dependent work blocked-by: blocker-a1 blocked-by: ghost-z9 (repo: alpha) (kind: ship) (since 2026-10-12)
+- [ ] blocker-a1 - Blocker work, again (repo: alpha) (kind: ship) (since 2026-10-12)
+## Done
+- [x] filler-c3 - Later work (repo: alpha) (kind: ship) (done 2026-10-12)
+{"id":"dependent-b2","blocked_by_ids":["blocker-a1","ghost-z9"],"unresolved_blocker_ids":["blocker-a1","ghost-z9"]}
