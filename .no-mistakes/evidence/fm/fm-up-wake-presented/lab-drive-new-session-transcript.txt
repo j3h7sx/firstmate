@@ -1,0 +1,35 @@
+
+===== N0: an earlier main session owns the lock (its anchor = a short-lived process) =====
+drain rc=0
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 4 --recovery-generation 88763.1796550058.wp2iK9
+state/.lock line1: 88762
+state/.lock-session: old-session
+state/.main-presented-session:
+    lock=88762
+    session=old-session
+state/.main-presented-rows: 4 
+NOTICE: 1 presented wake row(s) await acknowledgement - finish handling them, then run the WAKE_ACK_REQUIRED command the drain printed.
+
+===== N1: old main dies before the ack; a new session takes the lock with real fm-lock.sh =====
+lock acquired: harness pid 84389
+state/.lock line1: 84389
+state/.lock-session: 02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-session:
+    lock=88762
+    session=old-session
+state/.main-presented-rows: 4 
+
+===== N2: new session's guarded command -> guard =====
+WARNING: queued wakes pending - drain them with bin/fm-wake-drain.sh before anything else.
+
+===== N3: new session drains -> same row re-presented to it =====
+drain rc=0
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 4 --recovery-generation 88763.1796550058.wp2iK9
+1796550058	4	check	merge-poll2	check: second merge landed
+state/.lock line1: 84389
+state/.lock-session: 02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-session:
+    lock=84389
+    session=02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-rows: 4 
+NOTICE: 1 presented wake row(s) await acknowledgement - finish handling them, then run the WAKE_ACK_REQUIRED command the drain printed.

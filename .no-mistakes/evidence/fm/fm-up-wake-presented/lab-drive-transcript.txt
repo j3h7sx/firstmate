@@ -1,0 +1,71 @@
+
+===== S0: acquire the real session lock (session A) =====
+lock acquired: harness pid 84389
+state/.lock line1: 84389
+state/.lock-session: 02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-session:
+/tmp/fmlab-driver/drive.sh: line 8: /var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.S3gmYk/state/.main-presented-rows: No such file or directory
+state/.main-presented-rows: 
+
+===== S1: two wakes queued, nothing presented yet -> guard =====
+queue:
+    1796550031	1	check	merge-poll	check: merge landed
+    1796550031	2	signal	x	signal: task x status
+●  After draining queued wakes, watcher supervision needs Stop-owned automatic recovery; inspect the hook registration and startup status before ending the turn.
+WARNING: queued wakes pending - drain them with bin/fm-wake-drain.sh before anything else.
+
+===== S2: main drain (stderr shown) =====
+drain rc=0
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 60165.1796550031.H2ZaSG
+state/.lock line1: 84389
+state/.lock-session: 02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-session:
+    lock=84389
+    session=02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-rows: 1 2 
+
+===== S3: guarded command mid-handling, same session -> guard =====
+NOTICE: 2 presented wake row(s) await acknowledgement - finish handling them, then run the WAKE_ACK_REQUIRED command the drain printed.
+
+===== S4: second drain mid-handling (same session) =====
+drain rc=0
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 2 --recovery-generation 60165.1796550031.H2ZaSG
+
+===== S5: late wake arrives after presentation -> guard =====
+WARNING: queued wakes pending - drain them with bin/fm-wake-drain.sh before anything else.
+
+===== S6: /clear re-key: same harness pid, new trusted session id via real fm-lock.sh =====
+lock acquired: harness pid 84389
+state/.lock line1: 84389
+state/.lock-session: cleared-1796550035
+state/.main-presented-session:
+    lock=84389
+    session=02252cc5-aa3e-477a-87f5-b602fe87f2fb
+state/.main-presented-rows: 1 2 
+WARNING: queued wakes pending - drain them with bin/fm-wake-drain.sh before anything else.
+
+===== S7: cleared session drains -> rows re-presented, record rebound =====
+drain rc=0
+WAKE_ACK_REQUIRED: after handling completes run bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 60165.1796550031.H2ZaSG
+state/.lock line1: 84389
+state/.lock-session: cleared-1796550035
+state/.main-presented-session:
+    lock=84389
+    session=cleared-1796550035
+state/.main-presented-rows: 1 2 3 
+NOTICE: 3 presented wake row(s) await acknowledgement - finish handling them, then run the WAKE_ACK_REQUIRED command the drain printed.
+
+===== S8: read-only advisory guard is unchanged (FM_GUARD read-only) =====
+WARNING: queued wakes pending - left untouched because this session lacks verified fleet-lock ownership.
+
+===== S9: acknowledge with the printed command =====
+running: bin/fm-wake-drain.sh --ack-through 3 --recovery-generation 60165.1796550031.H2ZaSG
+ack rc=0
+queue:
+state/.lock line1: 84389
+state/.lock-session: cleared-1796550035
+state/.main-presented-session:
+    lock=84389
+    session=cleared-1796550035
+/tmp/fmlab-driver/drive.sh: line 8: /var/folders/rg/3h7bt7ls47jb3_r3yg678m7m0000gn/T//fm-lab.S3gmYk/state/.main-presented-rows: No such file or directory
+state/.main-presented-rows: 
