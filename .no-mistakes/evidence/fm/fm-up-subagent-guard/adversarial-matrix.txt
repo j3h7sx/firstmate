@@ -1,0 +1,19 @@
+case | new-guard exit
+real SubagentHandback (agent_id set), --claude | 0 stdout=0
+same, agent_id removed | 2 stdout=0
+same, agent_id empty string | 2 stdout=0
+same, agent_id null | 2 stdout=0
+same, agent_id number | 2 stdout=0
+same, agent_id object | 2 stdout=0
+same, agent_id array | 2 stdout=0
+name SubagentHandbackX | 2 stdout=0
+name subagenthandback (case) | 2 stdout=0
+name ' SubagentHandback' (space) | 2 stdout=0
+Agent from inside subagent | 2 stdout=0
+SendMessage from inside subagent | 2 stdout=0
+real main-thread Agent call | 2 stdout=0
+real SubagentHandback, no --claude (Codex/Grok stdin) | 2 stdout=539
+real SubagentHandback, --agy | 0 stdout=539
+--claude --tool SubagentHandback (CLI mode) | 2 stdout=0
+--tool SubagentHandback (CLI mode) | 2 stdout=0
+toolName (Grok key) + agent_id, --claude | 0 stdout=0

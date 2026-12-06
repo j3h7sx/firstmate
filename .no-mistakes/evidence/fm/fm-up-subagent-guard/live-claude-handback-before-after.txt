@@ -1,0 +1,13 @@
+== Live run, new guard enforced on subagent calls (claude 2.1.337, -p, --permission-mode auto) ==
+The subagent replied with **PONG**. It used no tools.
+-- hook log (live payloads, verdicts of both guards without escape hatch)
+{"tool_name":"Agent","agent_id":null,"agent_type":null,"new_guard_exit":2,"base_guard_exit":2,"enforced":"new"}
+{"tool_name":"SubagentHandback","agent_id":"a646400a098e1d24d","agent_type":"general-purpose","new_guard_exit":0,"base_guard_exit":2,"enforced":"new"}
+
+== Live run, BASE guard (9fa4d2f1) enforced on subagent calls ==
+The subagent did not return a report. The tool gave this message: "The subagent ended without delivering a report through SubagentHandback, so no report was delivered."
+
+The subagent used 0 tools and ran for approximately 18 seconds. Its agent ID is `a056d5e5517d44d5c`. I did not send it a follow-up message, because you told me to do nothing else. If you want its reply, I can tell it to send its report.
+-- hook log
+{"tool_name":"Agent","agent_id":null,"agent_type":null,"new_guard_exit":2,"base_guard_exit":2,"enforced":"new"}
+{"tool_name":"SubagentHandback","agent_id":"ac32515c9f0adb899","agent_type":"general-purpose","new_guard_exit":0,"base_guard_exit":2,"enforced":"new"}
